@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D2C Growth Radar — Volopay Growth Prospecting</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+            },
+            slate: {
+              850: '#152033',
+              900: '#0F172A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Drawer transitions */
+    .drawer-backdrop {
+      transition: opacity 0.2s ease-in-out;
+    }
+    .drawer-panel {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (No alert() used anywhere) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-4 gap-4">
+        <!-- Brand & Title -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shrink-0 shadow-xs">
+            <i data-lucide="radar" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">D2C Growth Radar</h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Volopay Growth Ops
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Research-led prospecting for India's growing consumer brands.</p>
+          </div>
+        </div>
+
+        <!-- Primary Action Controls -->
+        <div class="flex items-center gap-2.5 self-start md:self-auto">
+          <button
+            id="btn-reset-demo"
+            onclick="resetDemoData()"
+            title="Reset localStorage edits back to researched defaults"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Reset Data</span>
+          </button>
+
+          <button
+            id="btn-export-csv"
+            onclick="exportToCSV()"
+            class="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex space-x-1 overflow-x-auto pb-px -mb-px" aria-label="Tabs">
+        <button
+          onclick="switchTab('radar')"
+          id="tab-radar"
+          class="nav-tab whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm flex items-center gap-2 border-emerald-600 text-emerald-700 cursor-pointer"
+        >
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Prospecting Radar</span>
+          <span id="nav-count-badge" class="ml-1 py-0.5 px-2 rounded-full text-xs bg-emerald-50 text-emerald-700 font-semibold">14</span>
+        </button>
+
+        <button
+          onclick="switchTab('scoring')"
+          id="tab-scoring"
+          class="nav-tab whitespace-nowrap py-3 px-4 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 cursor-pointer"
+        >
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <span>Scoring Methodology</span>
+        </button>
+
+        <button
+          onclick="switchTab('workflow')"
+          id="tab-workflow"
+          class="nav-tab whitespace-nowrap py-3 px-4 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 cursor-pointer"
+        >
+          <i data-lucide="book-open-check" class="w-4 h-4"></i>
+          <span>Research Workflow & AI Prompts</span>
+        </button>
+
+        <button
+          onclick="switchTab('add')"
+          id="tab-add"
+          class="nav-tab whitespace-nowrap py-3 px-4 border-b-2 border-transparent font-medium text-sm text-slate-500 hover:text-slate-800 hover:border-slate-300 flex items-center gap-2 cursor-pointer"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Add New Prospect</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: PROSPECTING RADAR (MAIN DASHBOARD) -->
+    <!-- ========================================== -->
+    <section id="view-radar" class="space-y-6">
+      
+      <!-- 4 KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Prospects Researched</p>
+            <p id="kpi-total" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1.5">14</p>
+            <p class="text-xs text-slate-500 mt-1">Indian consumer D2C brands</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Verified Contacts</p>
+            <p id="kpi-verified" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1.5">1</p>
+            <p class="text-xs text-slate-500 mt-1">Strict public verification applied</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">High-Priority Prospects</p>
+            <p id="kpi-high" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1.5">5</p>
+            <p class="text-xs text-slate-500 mt-1">Recent verified signals; score &ge; 45</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Needs Verification</p>
+            <p id="kpi-unverified" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1.5">13</p>
+            <p class="text-xs text-slate-500 mt-1">Role or signal flagged for review</p>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Controls Card -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row gap-3">
+          <!-- Search Input -->
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="filter-search"
+              placeholder="Search by company name, decision-maker, or title..."
+              class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 transition-all"
+            />
+          </div>
+
+          <!-- Sort Selector -->
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="filter-sort" class="text-xs font-medium text-slate-500 whitespace-nowrap">Sort by:</label>
+            <select
+              id="filter-sort"
+              class="text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer"
+            >
+              <option value="score-desc">Priority & Score (High to Low)</option>
+              <option value="score-asc">Score (Low to High)</option>
+              <option value="name-asc">Company Name (A–Z)</option>
+              <option value="verified-first">Verification Status (Verified First)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dropdown Filters Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
+          <!-- Industry Filter -->
+          <div>
+            <label for="filter-industry" class="block text-xs font-medium text-slate-500 mb-1">Industry / Category</label>
+            <select id="filter-industry" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+              <option value="ALL">All Industries</option>
+            </select>
+          </div>
+
+          <!-- Priority Filter -->
+          <div>
+            <label for="filter-priority" class="block text-xs font-medium text-slate-500 mb-1">Prospect Priority</label>
+            <select id="filter-priority" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+              <option value="ALL">All Priorities</option>
+              <option value="High">High Priority</option>
+              <option value="Medium">Medium Priority</option>
+              <option value="Research">Research</option>
+            </select>
+          </div>
+
+          <!-- Growth Signal Filter -->
+          <div>
+            <label for="filter-signal" class="block text-xs font-medium text-slate-500 mb-1">Growth Signal</label>
+            <select id="filter-signal" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+              <option value="ALL">All Growth Signals</option>
+              <option value="funding">Recent Funding (+25)</option>
+              <option value="stores">Multiple New Stores (+20)</option>
+              <option value="qcommerce">Quick-Commerce Expansion (+15)</option>
+              <option value="categories">New Product Categories (+10)</option>
+              <option value="hiring">Significant Hiring (+10)</option>
+              <option value="international">International Expansion (+15)</option>
+            </select>
+          </div>
+
+          <!-- Verification Status Filter -->
+          <div>
+            <label for="filter-verification" class="block text-xs font-medium text-slate-500 mb-1">Contact Confidence</label>
+            <select id="filter-verification" class="w-full text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+              <option value="ALL">All Statuses</option>
+              <option value="Verified">Verified Decision-Maker</option>
+              <option value="Needs verification">Needs Verification</option>
+            </select>
+          </div>
+
+          <!-- Reset Filters Button -->
+          <div class="flex items-end">
+            <button
+              id="btn-clear-filters"
+              onclick="clearFilters()"
+              class="w-full py-2 px-3 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              <span>Clear Filters</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Integrity Banner -->
+      <div class="bg-slate-900 text-slate-200 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+          <span>
+            <strong class="text-white">Research Integrity Protocol:</strong> Unverified contacts and signals are explicitly flagged and receive <strong class="text-emerald-400">0 points</strong> until validated. Click any row to inspect sources and generate tailored outreach.
+          </span>
+        </div>
+        <span id="results-counter" class="text-slate-400 font-medium whitespace-nowrap">Showing 14 of 14 brands</span>
+      </div>
+
+      <!-- Prospect Table Card -->
+      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">Company</th>
+                <th class="py-3.5 px-4">Industry</th>
+                <th class="py-3.5 px-4 min-w-[260px]">Growth Signal & Evidence</th>
+                <th class="py-3.5 px-4 min-w-[190px]">Decision-Maker</th>
+                <th class="py-3.5 px-4">Priority & Score</th>
+                <th class="py-3.5 px-4">Contact Confidence</th>
+                <th class="py-3.5 px-4">Source</th>
+                <th class="py-3.5 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="prospects-tbody" class="divide-y divide-slate-200 text-sm">
+              <!-- Rows dynamically rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="empty-state" class="hidden py-14 px-4 text-center">
+          <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="search-x" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-base font-semibold text-slate-900">No matching D2C prospects found</h3>
+          <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Try adjusting your search query or resetting one of the active industry, priority, or verification filters.</p>
+          <button onclick="clearFilters()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 cursor-pointer">
+            Reset all filters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: SCORING METHODOLOGY                -->
+    <!-- ========================================== -->
+    <section id="view-scoring" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-3">
+            Transparent Qualification Framework
+          </span>
+          <h2 class="text-2xl font-bold text-slate-900">Growth Signal Scoring Rules</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            As D2C brands scale across offline stores, quick-commerce channels, SKUs, and suppliers, decentralized spending creates operational friction. Our scoring model ranks accounts out of <strong>100 points</strong> based strictly on verifiable expansion events—never unverified assumptions.
+          </p>
+        </div>
+
+        <!-- Scoring Table & Priority Tiers -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+          <!-- Point Weights -->
+          <div class="lg:col-span-2 border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-900">Verified Signal Point Allocation</h3>
+              <span class="text-xs font-medium text-slate-500">Max Score: 100 pts (max 90 signal + 10 contact)</span>
+            </div>
+            <div class="divide-y divide-slate-200">
+              <div class="p-4 flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Recent Institutional Funding</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Fresh capital triggers aggressive vendor onboarding, marketing spend, and board-level finance governance.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">+25 pts</span>
+              </div>
+
+              <div class="p-4 flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Multiple New Offline Stores</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Distributed store managers need petty cash alternatives, store-level card limits, and automated receipt capture.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">+20 pts</span>
+              </div>
+
+              <div class="p-4 flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Quick-Commerce Expansion (Blinkit, Zepto, Instamart)</p>
+                  <p class="text-xs text-slate-500 mt-0.5">High-velocity inventory replenishment and dark-store logistics increase vendor invoice volume and reconciliation load.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">+15 pts</span>
+              </div>
+
+              <div class="p-4 flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">International Expansion</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Cross-border SaaS subscriptions, international travel, and multi-currency vendor payouts increase FX & compliance friction.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">+15 pts</span>
+              </div>
+
+              <div class="p-4 flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">New Product Categories / SKU Launches</p>
+                  <p class="text-xs text-slate-500 mt-0.5">New R&D, packaging suppliers, and performance marketing campaigns require granular budget tracking.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">+10 pts</span>
+              </div>
+
+              <div class="p-4 flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Significant Hiring / Leadership Expansion</p>
+                  <p class="text-xs text-slate-500 mt-0.5">More employees submitting travel, client, and operational reimbursements strains manual spreadsheet workflows.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">+10 pts</span>
+              </div>
+
+              <div class="p-4 flex items-start justify-between gap-4 bg-slate-50/60">
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Verified Finance Decision-Maker</p>
+                  <p class="text-xs text-slate-500 mt-0.5">Awarded ONLY when a CFO, Finance Head, or Controller is publicly verified with an active role.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-900 text-white shrink-0">+10 pts</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Priority Tier Rules & Guardrails -->
+          <div class="space-y-4">
+            <div class="border border-slate-200 rounded-xl p-5 bg-slate-50">
+              <h3 class="text-sm font-semibold text-slate-900 mb-3">Priority Tier Thresholds</h3>
+              <div class="space-y-3">
+                <div class="p-3 bg-white rounded-lg border border-emerald-200">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">High Priority</span>
+                    <span class="text-xs font-semibold text-slate-700">45 – 100 pts</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1">Multiple verified expansion signals. Immediate multi-channel outreach warranted.</p>
+                </div>
+
+                <div class="p-3 bg-white rounded-lg border border-blue-200">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Medium Priority</span>
+                    <span class="text-xs font-semibold text-slate-700">25 – 44 pts</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1">Clear growth momentum, but either single-channel scale or decision-maker role still needs verification.</p>
+                </div>
+
+                <div class="p-3 bg-white rounded-lg border border-slate-200">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Research</span>
+                    <span class="text-xs font-semibold text-slate-700">0 – 24 pts</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1">Early-stage brands or accounts where growth signals lack public verification. Monitor before outreach.</p>
+                </div>
+              </div>
+            </div>
+
+              <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/70">
+              <div class="flex items-center gap-2 text-amber-800 font-semibold text-sm">
+                <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                    <span>Evidence and recency rule</span>
+              </div>
+              <p class="text-xs text-amber-900/80 mt-2 leading-relaxed">
+                Signals marked <strong>Needs verification</strong> or historical receive <strong>0 signal points</strong>. Verified decision-maker points require a publicly supported current identity and role. Each signal type is scored once; combined signal points are capped at 90, and contact points add at most 10, for a strict 100-point maximum.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 3: RESEARCH WORKFLOW & AI PROMPTS     -->
+    <!-- ========================================== -->
+    <section id="view-workflow" class="hidden space-y-6">
+      <!-- 9-Step Repeatable Growth Workflow -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
+        <div class="max-w-3xl mb-6">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+            Repeatable Growth Playbook
+          </span>
+          <h2 class="text-2xl font-bold text-slate-900">9-Step AI-Assisted Prospecting Workflow</h2>
+          <p class="text-sm text-slate-600 mt-1.5">
+            How Volopay's growth team can systematically discover, qualify, verify, and engage high-growth Indian D2C brands without falling into AI hallucination traps.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-bold text-emerald-700">STEP 01</span>
+            <h3 class="text-sm font-semibold text-slate-900 mt-1">Identify Target D2C Brand</h3>
+            <p class="text-xs text-slate-600 mt-1">Source emerging Indian consumer brands from Inc42 Fast42 lists, quick-commerce bestseller shelves, and VC portfolios.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-bold text-emerald-700">STEP 02</span>
+            <h3 class="text-sm font-semibold text-slate-900 mt-1">Find Recent Growth Signal</h3>
+            <p class="text-xs text-slate-600 mt-1">Look for concrete operational inflection points: Series A/B funding, 10+ offline stores, or Blinkit/Zepto launches.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-bold text-emerald-700">STEP 03</span>
+            <h3 class="text-sm font-semibold text-slate-900 mt-1">Verify Primary Source</h3>
+            <p class="text-xs text-slate-600 mt-1">Attach a direct link from Economic Times, Inc42, Entrackr, YourStory, or official company press releases.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-bold text-emerald-700">STEP 04</span>
+            <h3 class="text-sm font-semibold text-slate-900 mt-1">Identify Finance Buyer</h3>
+            <p class="text-xs text-slate-600 mt-1">Map the relevant economic buyer: CFO/VP Finance for Series B+ brands; Founder/COO for Seed/Series A teams.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-bold text-emerald-700">STEP 05</span>
+            <h3 class="text-sm font-semibold text-slate-900 mt-1">Verify Current Role</h3>
+            <p class="text-xs text-slate-600 mt-1">Confirm identity, role and profile independently. A company announcement or search URL alone does not verify an individual LinkedIn profile.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-bold text-emerald-700">STEP 06</span>
+            <h3 class="text-sm font-semibold text-slate-900 mt-1">Hypothesize Volopay Fit</h3>
+            <p class="text-xs text-slate-600 mt-1">Translate the growth signal into a qualification question (e.g., store-level cards vs. vendor invoice approvals).</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-bold text-emerald-700">STEP 07</span>
+            <h3 class="text-sm font-semibold text-slate-900 mt-1">Score the Prospect</h3>
+            <p class="text-xs text-slate-600 mt-1">Apply the 100-point transparent rubric so SDRs spend 80% of their effort on High-Priority (&ge;45 pt) accounts.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-bold text-emerald-700">STEP 08</span>
+            <h3 class="text-sm font-semibold text-slate-900 mt-1">Draft Signal-Led Outreach</h3>
+            <p class="text-xs text-slate-600 mt-1">Write concise, non-salesy messages referencing the exact signal without presuming internal finance pain.</p>
+          </div>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50">
+            <span class="text-xs font-bold text-emerald-700">STEP 09</span>
+            <h3 class="text-sm font-semibold text-slate-900 mt-1">Track & Export Pipeline</h3>
+            <p class="text-xs text-slate-600 mt-1">Update outreach status in real time and export clean CSV batches into CRM/sequencing tools.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Research Mistake & Correction Case Study (Required for 5-Min Demo) -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+            <i data-lucide="bug" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Case Study: Catching & Correcting an AI Research Hallucination</h3>
+            <p class="text-xs text-slate-500">Demonstrating human-in-the-loop quality control during prospect list building</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div class="p-4 rounded-xl bg-red-50/60 border border-red-200">
+            <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-700 mb-2">
+              <i data-lucide="x-circle" class="w-4 h-4"></i>
+              <span>What the Initial AI Research Draft Got Wrong</span>
+            </div>
+            <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+              <li><strong>1. Assumed Leadership Currency:</strong> When querying finance leaders for <em>DailyObjects</em>, <em>Boba Bhai</em>, and <em>Troovy</em>, initial LLM outputs presented names (Shwetank Patni, Kishore SM, Ankit Mangal) as 100% confirmed active CFOs/Directors with fabricated LinkedIn vanity URLs and guessed email patterns (<code>first@domain.com</code>).</li>
+              <li><strong>2. Invented Funding Amounts for Early Brands:</strong> For <em>Zavya</em> and <em>The Sweet Change</em>, ungrounded prompts extrapolated generic seed rounds without primary news citations.</li>
+              <li><strong>3. Presumptive Pain Claims:</strong> Draft emails claimed <em>"I know your store managers struggle with Tally reconciliation"</em>—creating high risk of damaging Volopay's credibility if untrue.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
+            <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>How It Was Corrected in D2C Growth Radar</span>
+            </div>
+            <ul class="text-xs text-slate-700 space-y-2 leading-relaxed">
+              <li><strong>1. Strict Verification States:</strong> Decision-maker evidence is evaluated independently of signal recency: Aditya Todi (GIVA), Shwetank Patni (DailyObjects), and Mansi Baranwal (Troovy) have public role/profile evidence. The unsubstantiated Boba Bhai and Pant Project finance contacts are left unverified; no email addresses are guessed.</li>
+              <li><strong>2. Evidence-Only Scoring:</strong> Brands lacking verifiable news coverage (<em>Zavya</em>, <em>Secret Alchemist</em>, <em>The Sweet Change</em>) are labeled <strong>"Needs verification"</strong> and scored <strong>0 pts</strong> instead of guessing funding.</li>
+              <li><strong>3. Hypothesis-Driven Outreach:</strong> All outreach copy frames Volopay's value as a neutral question rather than an assumption.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Prompts Used -->
+      <div class="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-5">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Reusable AI Prompts for Volopay Growth Ops</h3>
+          <p class="text-xs text-slate-500 mt-1">Structured prompts engineered to enforce factual grounding and prevent hallucinated contacts.</p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Prompt 1 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-800">Prompt 1: Signal Extraction & Source Grounding</span>
+              <button onclick="copyTextById('prompt-1-text', this)" class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Prompt</span>
+              </button>
+            </div>
+            <pre id="prompt-1-text" class="p-4 text-xs text-slate-700 bg-white whitespace-pre-wrap font-mono leading-relaxed">Act as a B2B fintech research analyst for Volopay. Research the Indian D2C brand [COMPANY_NAME] ([WEBSITE]).
+Find ONLY verifiable growth signals from the last 18 months (funding rounds, offline store openings, quick-commerce launches on Blinkit/Zepto/Instamart, or major category expansions).
+Rules:
+1. Cite a credible publication (Economic Times, Inc42, Entrackr, YourStory, Mint, or official press release).
+2. If no verifiable public signal exists, output "Needs verification" — do NOT guess funding amounts or store counts.
+3. Explain in 2 sentences why this operational expansion could create multi-channel spend, vendor payout, or approval complexity for a finance team.</pre>
+          </div>
+
+          <!-- Prompt 2 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-800">Prompt 2: Decision-Maker Verification & Persona Mapping</span>
+              <button onclick="copyTextById('prompt-2-text', this)" class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Prompt</span>
+              </button>
+            </div>
+            <pre id="prompt-2-text" class="p-4 text-xs text-slate-700 bg-white whitespace-pre-wrap font-mono leading-relaxed">Identify the current finance or operations decision-maker at [COMPANY_NAME] (target roles: CFO, VP Finance, Finance Head, Finance Controller, COO, or Founder).
+Strict Guardrails:
+- Never invent names, LinkedIn URLs, or email addresses.
+- If a name and title are found in public news or LinkedIn snippets, mark status as "Needs verification" unless confirmed current, and provide a LinkedIn search query link instead of a guessed URL.
+- If no individual is publicly verifiable, return "Not verified" and recommend the single best buyer persona based on the company's stage.</pre>
+          </div>
+
+          <!-- Prompt 3 -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-800">Prompt 3: Non-Promotional Signal-Led Outreach</span>
+              <button onclick="copyTextById('prompt-3-text', this)" class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Prompt</span>
+              </button>
+            </div>
+            <pre id="prompt-3-text" class="p-4 text-xs text-slate-700 bg-white whitespace-pre-wrap font-mono leading-relaxed">Write a 4-touch outbound sequence (LinkedIn connection note under 280 chars, LinkedIn DM, Cold Email under 90 words, and 5-day follow-up) from a Volopay growth specialist to [DECISION_MAKER] ([TITLE]) at [COMPANY_NAME].
+Context: [VERIFIED_GROWTH_SIGNAL].
+Tone & Constraints:
+- Natural, peer-to-peer, concise, and specific to their expansion.
+- NEVER assume they have a broken finance process; frame spend visibility, corporate cards, and vendor approvals as a question to explore.
+- Avoid buzzwords ("synergy", "revolutionary", "game-changer", "hope this finds you well").</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 4: ADD NEW PROSPECT (INTERACTIVE)     -->
+    <!-- ========================================== -->
+    <section id="view-add" class="hidden">
+      <div class="max-w-3xl mx-auto bg-white rounded-xl border border-slate-200 p-6 sm:p-8">
+        <div class="mb-6">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+            Live Dataset Expansion
+          </span>
+          <h2 class="text-2xl font-bold text-slate-900">Add New Indian D2C Prospect</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Add a newly discovered consumer brand. The scoring engine will automatically calculate its priority score based only on verified signals and save it to your browser's local storage.
+          </p>
+        </div>
+
+        <form id="add-prospect-form" onsubmit="handleAddProspect(event)" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Company Name *</label>
+              <input type="text" id="new-name" required placeholder="e.g., Mokobara" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Website URL *</label>
+              <input type="url" id="new-website" required placeholder="https://mokobara.com" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">D2C Industry / Category *</label>
+              <input type="text" id="new-industry" required placeholder="e.g., Travel & Luggage" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Signal Verification Status *</label>
+              <select id="new-signal-verified" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500 bg-white">
+                <option value="true">Verified via Credible Source</option>
+                <option value="false">Needs verification (0 signal points)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Latest Growth Signal Summary *</label>
+            <input type="text" id="new-signal-summary" required placeholder="e.g., Raised Series B funding & expanded to 15+ airport/mall retail stores across metros" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Credible Source URL *</label>
+              <input type="url" id="new-source-url" required placeholder="https://inc42.com/..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Source Publication & Date *</label>
+              <input type="text" id="new-source-label" required placeholder="e.g., Inc42 (2024)" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <!-- Signal Checkboxes for Scoring -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="block text-xs font-semibold text-slate-800 mb-2.5">Select Applicable Expansion Signals (Points awarded only if Signal Status is Verified):</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="new-signals" value="funding" class="rounded text-emerald-600 focus:ring-emerald-500" />
+                <span>Recent Funding (+25 pts)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="new-signals" value="stores" class="rounded text-emerald-600 focus:ring-emerald-500" />
+                <span>Multiple New Stores (+20 pts)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="new-signals" value="qcommerce" class="rounded text-emerald-600 focus:ring-emerald-500" />
+                <span>Quick-Commerce Expansion (+15 pts)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="new-signals" value="international" class="rounded text-emerald-600 focus:ring-emerald-500" />
+                <span>International Expansion (+15 pts)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="new-signals" value="categories" class="rounded text-emerald-600 focus:ring-emerald-500" />
+                <span>New Product Categories (+10 pts)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" name="new-signals" value="hiring" class="rounded text-emerald-600 focus:ring-emerald-500" />
+                <span>Significant Hiring (+10 pts)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Decision Maker Details -->
+          <div class="border-t border-slate-200 pt-5 space-y-4">
+            <h3 class="text-sm font-semibold text-slate-900">Decision-Maker Research (Strict Verification)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Decision-Maker Name</label>
+                <input type="text" id="new-dm-name" placeholder="Leave blank if Not verified" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Current Title / Suggested Persona</label>
+                <input type="text" id="new-dm-title" required placeholder="e.g., CFO or Head of Finance" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Verification Status</label>
+                <select id="new-dm-status" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500 bg-white">
+                  <option value="Needs verification">Needs verification</option>
+                  <option value="Verified">Verified (+10 pts)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Public LinkedIn URL (Optional — leave blank if unverified)</label>
+                <input type="url" id="new-dm-linkedin" placeholder="https://www.linkedin.com/in/..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Role Evidence Note (Required for Verified)</label>
+                <input type="text" id="new-dm-evidence" placeholder="e.g., Quoted as CFO in ET article" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Role Evidence URL (Required for Verified)</label>
+                <input type="url" id="new-dm-evidence-url" placeholder="https://..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Potential Volopay Use Case (Framed as Hypothesis to Qualify) *</label>
+            <textarea id="new-usecase" rows="2" required placeholder="e.g., Qualify whether multi-store petty cash, retail store expenses, and vendor invoice approvals are still managed manually across spreadsheets." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500"></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button type="button" onclick="switchTab('radar')" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs cursor-pointer">
+              Save Prospect to Radar
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE-OVER INDIVIDUAL PROSPECT DETAIL DRAWER              -->
+  <!-- ========================================================= -->
+  <div id="drawer-overlay" class="fixed inset-0 z-40 hidden">
+    <!-- Backdrop -->
+    <div onclick="closeDrawer()" class="drawer-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"></div>
+
+    <!-- Drawer Panel -->
+    <aside id="drawer-panel" class="drawer-panel fixed inset-y-0 right-0 w-full max-w-2xl bg-white shadow-2xl border-l border-slate-200 flex flex-col z-50 translate-x-full">
+      
+      <!-- Drawer Sticky Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-white shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="drawer-avatar" class="w-10 h-10 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shrink-0">
+            DO
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="drawer-company-name" class="text-lg font-bold text-slate-900 truncate">Company Name</h2>
+              <span id="drawer-priority-badge" class="px-2 py-0.5 rounded-md text-xs font-semibold">High</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs text-slate-500 mt-0.5">
+              <span id="drawer-industry">Industry</span>
+              <span>•</span>
+              <a id="drawer-website-link" href="#" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline inline-flex items-center gap-1 font-medium">
+                <span id="drawer-website-text">website.com</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="closeDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer" aria-label="Close drawer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Sub-Navigation Tabs -->
+      <div class="px-6 border-b border-slate-200 bg-slate-50/70 flex items-center gap-4 shrink-0">
+        <button onclick="switchDrawerTab('intel')" id="dtab-intel" class="py-2.5 text-xs font-semibold border-b-2 border-emerald-600 text-emerald-700 cursor-pointer">
+          1. Research & Qualification Intel
+        </button>
+        <button onclick="switchDrawerTab('outreach')" id="dtab-outreach" class="py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer">
+          2. Personalized Outreach & Objection Handling
+        </button>
+      </div>
+
+      <!-- Drawer Scrollable Body -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6">
+        
+        <!-- TAB A: RESEARCH & QUALIFICATION INTEL -->
+        <div id="dview-intel" class="space-y-5">
+          
+          <!-- Editable Outreach Status Bar (Persisted in localStorage) -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <label for="drawer-status-select" class="block text-xs font-semibold text-slate-900">Outreach Pipeline Status</label>
+              <p class="text-xs text-slate-500">Changes persist automatically in your browser</p>
+            </div>
+            <select
+              id="drawer-status-select"
+              onchange="updateProspectStatus(this.value)"
+              class="px-3.5 py-2 text-sm font-medium bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:border-emerald-500 cursor-pointer"
+            >
+              <option value="Not contacted">Not contacted</option>
+              <option value="Researching">Researching</option>
+              <option value="Ready to contact">Ready to contact</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Replied">Replied</option>
+              <option value="Meeting booked">Meeting booked</option>
+              <option value="Not interested">Not interested</option>
+            </select>
+          </div>
+
+          <!-- Score Breakdown Card -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-white">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Prospect Priority Score</span>
+              <span id="drawer-score-value" class="text-lg font-bold text-slate-900">55 / 100</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2 mb-3 overflow-hidden">
+              <div id="drawer-score-bar" class="bg-emerald-600 h-2 rounded-full transition-all duration-300" style="width: 55%"></div>
+            </div>
+            <div id="drawer-score-reasons" class="flex flex-wrap gap-1.5">
+              <!-- Score reason pills populated via JS -->
+            </div>
+          </div>
+
+          <!-- Company Overview -->
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Company Overview</h3>
+            <p id="drawer-overview" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- Growth Signal & Source Evidence -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-700">Growth Signal & Evidence</h3>
+              <span id="drawer-signal-badge" class="px-2 py-0.5 rounded text-xs font-medium">Verified Signal</span>
+            </div>
+            <p id="drawer-signal-text" class="text-sm font-medium text-slate-900 leading-relaxed"></p>
+            <div class="pt-1 flex items-center justify-between text-xs text-slate-500 flex-wrap gap-2">
+              <span id="drawer-signal-date">Date: 2024</span>
+              <a id="drawer-source-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-700 font-semibold hover:underline">
+                <span id="drawer-source-label">Read Source Article</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Optional AI Verification Note (Shown on accounts with verification caveats) -->
+          <div id="drawer-verification-note-box" class="hidden p-4 rounded-xl border border-amber-200 bg-amber-50/70">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-amber-800 mb-1">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              <span>Verification & Research Audit Note</span>
+            </div>
+            <p id="drawer-verification-note-text" class="text-xs text-amber-900/90 leading-relaxed"></p>
+          </div>
+
+          <!-- Why Now? -->
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Why Now? (Timing Thesis)</h3>
+            <p id="drawer-why-now" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- Potential Volopay Use Case (Qualification Hypothesis) -->
+          <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
+            <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Potential Volopay Use Case (Hypothesis to Qualify)</span>
+            </div>
+            <p id="drawer-use-case" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <!-- Decision-Maker Card -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Decision-Maker & Buyer Persona</h3>
+              <span id="drawer-dm-badge" class="px-2 py-0.5 rounded text-xs font-semibold">Needs verification</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div>
+                <p class="text-xs text-slate-500">Identified Contact</p>
+                <p id="drawer-dm-name" class="font-semibold text-slate-900 mt-0.5">Not verified</p>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">Role / Suggested Persona</p>
+                <p id="drawer-dm-title" class="font-medium text-slate-800 mt-0.5">CFO / Head of Finance</p>
+              </div>
+            </div>
+
+            <div class="pt-1 flex items-center justify-between flex-wrap gap-2 border-t border-slate-100">
+              <span class="text-xs text-slate-500">No unverified email addresses generated</span>
+              <a id="drawer-linkedin-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2]/15 transition-colors">
+                <i data-lucide="linkedin" class="w-3.5 h-3.5"></i>
+                <span id="drawer-linkedin-label">Verify on LinkedIn</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB B: PERSONALIZED OUTREACH & OBJECTION HANDLING -->
+        <div id="dview-outreach" class="hidden space-y-5">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-start gap-2.5">
+            <i data-lucide="info" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+            <span>
+              Messages are personalized using <strong>verified expansion signals</strong> and written in a peer-to-peer, non-presumptive tone. Always confirm contact verification before sending.
+            </span>
+          </div>
+
+          <!-- 1. LinkedIn Connection Request -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-800">1. LinkedIn Connection Request</span>
+              <button onclick="copyOutreachField('liConnect', this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+            <div id="outreach-li-connect" class="p-4 text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-white"></div>
+          </div>
+
+          <!-- 2. LinkedIn Direct Message -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-800">2. LinkedIn Direct Message</span>
+              <button onclick="copyOutreachField('liDm', this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+            <div id="outreach-li-dm" class="p-4 text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-white"></div>
+          </div>
+
+          <!-- 3. Cold Email with Subject -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-800">3. Cold Email (with Subject)</span>
+              <button onclick="copyOutreachField('email', this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+            <div id="outreach-email" class="p-4 text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-white"></div>
+          </div>
+
+          <!-- 4. Follow-Up After 5 Days -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-800">4. Follow-Up (After 5 Days)</span>
+              <button onclick="copyOutreachField('followUp', this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+            <div id="outreach-followup" class="p-4 text-sm text-slate-800 whitespace-pre-line leading-relaxed bg-white"></div>
+          </div>
+
+          <!-- Objection Handling Playbook Card -->
+          <div class="border border-emerald-200 rounded-xl overflow-hidden bg-emerald-50/40">
+            <div class="bg-emerald-50 px-4 py-3 border-b border-emerald-200 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="message-square-quote" class="w-4 h-4 text-emerald-700"></i>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-900">Objection Handling Playbook</span>
+              </div>
+              <button onclick="copyObjectionResponse(this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white border border-emerald-200 text-emerald-800 hover:bg-emerald-100 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy Response</span>
+              </button>
+            </div>
+            <div class="p-4 space-y-3">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase">Common Prospect Objection:</p>
+                <p class="text-sm font-semibold text-slate-900 mt-0.5">"We already use bank cards and Tally. We are fine."</p>
+              </div>
+              <div class="pt-2 border-t border-emerald-200/70">
+                <p class="text-xs font-semibold text-emerald-800 uppercase">Suggested Volopay Response:</p>
+                <p id="objection-response-text" class="text-sm text-slate-800 mt-1 leading-relaxed">That makes sense. I wouldn't suggest replacing Tally or your existing bank relationship. Volopay works alongside accounting software and adds a layer for managing corporate card spending, expense tracking, approvals and vendor payments. The question is whether your current setup gives your team enough visibility and control as spending grows. If it already does, that's great. If not, it might be worth exploring.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Application Logic & Curated Indian D2C Dataset -->
+  <script>
+    // =========================================================================
+    // 1. SCORING WEIGHTS CONFIGURATION (Strict adherence to prompt rules)
+    // =========================================================================
+    const SIGNAL_RULES = {
+      funding: { label: 'Recent funding', points: 25 },
+      stores: { label: 'Multiple new stores', points: 20 },
+      qcommerce: { label: 'Quick-commerce expansion', points: 15 },
+      international: { label: 'International expansion', points: 15 },
+      categories: { label: 'New product categories', points: 10 },
+      hiring: { label: 'Significant hiring', points: 10 }
+    };
+
+    // =========================================================================
+    // 2. RESEARCHED INDIAN D2C BRANDS DATASET (14 Companies)
+    // =========================================================================
+    const INITIAL_PROSPECTS = [
+      {
+        id: 'giva',
+        name: 'GIVA',
+        website: 'https://www.giva.co',
+        domain: 'giva.co',
+        industry: 'Fine Jewellery & Silver',
+        overview: 'Bengaluru-based omnichannel fine silver and lab-grown diamond jewellery brand operating across D2C web/app, marketplaces, and a rapidly growing national retail store footprint.',
+        signalSummary: 'GIVA announced a $100M+ round in November 2026 and a 300-store milestone in April 2026; current reports cite 400+ stores. 2024 signals are historical and excluded from scoring.',
+        signalVerified: true,
+        signalTypes: ['funding', 'stores'],
+        signalDate: 'November 2026 (Entrackr)',
+        signalOutdated: false,
+        sourceUrl: 'https://entrackr.com/news/giva-raises-over-100-mn-in-funding-round-led-by-multiples-pe-12779542',
+        sourceLabel: 'Entrackr (Nov 2026)',
+        whyNow: 'GIVA’s current retail footprint is materially larger than the old 100+ claim. Qualify whether distributed store spending, vendor payments, and reconciliation are priorities.',
+        volopayUseCase: 'Qualify whether store managers currently rely on personal cards or cash advances for store operations, and whether Volopay corporate cards + automated Tally/ERP sync could improve store-level spend visibility.',
+        decisionMaker: 'Aditya Todi',
+        title: 'Chief Financial Officer (CFO)',
+        suggestedPersona: 'CFO',
+        linkedinUrl: 'https://www.linkedin.com/in/aditya-todi-4b01887/',
+        linkedinVerified: true,
+        verificationStatus: 'Verified',
+        verificationNote: 'Verified independently against Aditya Todi’s direct LinkedIn profile (GIVA listed in experience) and current role corroborated by Inc42 and a January 2026 CFO interview. Historical 2024 signal is excluded from scoring.',
+        outreachStatus: 'Ready to contact',
+        outreach: {
+          liConnect: 'Hi Aditya — I heard your Bluecopa conversation about building finance at GIVA. I work with finance teams on spend controls and would be glad to connect.',
+          liDm: 'Hi Aditya, your conversation about scaling finance at GIVA caught my attention. I’m with Volopay, where we help teams manage card spend, approvals and reconciliation alongside existing systems. Is improving visibility across distributed spending a priority for your team this year?',
+          email: 'Subject: Store-level spend visibility across GIVA’s retail footprint\n\nHi Aditya,\n\nI heard your recent conversation about building finance at GIVA and wanted to introduce myself.\n\nI’m with Volopay. We help finance teams set card controls, manage expenses and approvals, and reconcile spend alongside their existing bank and accounting setup.\n\nVolopay works alongside your existing bank and accounting setup to add granular card limits, approval workflows, and automated reconciliation.\n\nWould a short conversation be useful to see whether this fits your current workflows?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Hi Aditya — following up once on my note below. If spend controls and reconciliation are already working well for GIVA, no need to change anything. If useful, I can share a brief overview of how Volopay works alongside existing systems.'
+        }
+      },
+      {
+        id: 'dailyobjects',
+        name: 'DailyObjects',
+        website: 'https://www.dailyobjects.com',
+        domain: 'dailyobjects.com',
+        industry: 'Accessories & Lifestyle',
+        overview: 'Design-led lifestyle, tech accessories, and carry brand transitioning from an online-first D2C leader into an omnichannel retail brand with physical stores and travel gear categories.',
+        signalSummary: '2024 offline and category expansion is historical and excluded from scoring. Current CFO appointment and 2026 store-growth plans are independently sourced; plans are reported targets.',
+        signalVerified: false,
+        signalTypes: ['stores', 'categories'],
+        signalDate: '2024 — Historical (Reported in Inc42 / YourStory)',
+        signalOutdated: true,
+        sourceUrl: 'https://inc42.com/buzz/d2c-lifestyle-brand-dailyobjects-eyes-offline-expansion/',
+        sourceLabel: 'Inc42',
+        whyNow: 'Operating flagship retail stores alongside travel/luggage SKUs introduces new manufacturing suppliers, store capex, and merchandising expenses.',
+        volopayUseCase: 'Explore whether finance workflows for store setup expenses, design/marketing subscriptions, and supplier invoice approvals can be centralized under multi-level approval rules.',
+        decisionMaker: 'Shwetank Patni',
+        title: 'CFO (Verify current title)',
+        suggestedPersona: 'CFO / Head of Finance',
+        linkedinUrl: 'https://www.linkedin.com/search/results/all/?keywords=Shwetank%20Patni%20DailyObjects',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'DailyObjects publicly announced Shwetank Patni as CFO in its LinkedIn company post. His individual profile URL is not confirmed; contact remains unverified for scoring until his identity is checked directly. 2024 signals are historical.',
+        outreachStatus: 'Researching',
+        outreach: {
+          liConnect: 'Hi Shwetank — saw DailyObjects’ announcement welcoming you as CFO. I work with finance teams on spend management and would be glad to connect.',
+          liDm: 'Hi Shwetank, I saw DailyObjects’ offline expansion plans and the company announcement welcoming you as CFO. We help teams manage card limits, expenses and approvals alongside their existing accounting setup. Are distributed store expenses or vendor workflows areas you’re reviewing?',
+          email: 'Subject: Spend controls across DailyObjects’ retail & travel gear ops\n\nHi Shwetank,\n\nI saw DailyObjects’ recent coverage on its offline growth plans and the company announcement welcoming you as CFO.\n\nI’m with Volopay. We help finance teams manage card controls, expenses, approvals and vendor payments alongside their current bank and accounting setup.\n\nVolopay sits on top of your existing accounting software to streamline corporate card limits, vendor payouts, and expense tracking.\n\nWould a short conversation be useful to see whether this could fit DailyObjects’ workflows?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Hi Shwetank — wanted to bump this up in case it got buried. If your current bank cards and accounting workflow already give complete visibility across store and vendor spend, no action needed. Otherwise, happy to share a quick walkthrough.'
+        }
+      },
+      {
+        id: 'boba-bhai',
+        name: 'Boba Bhai',
+        website: 'https://www.bobabhai.com',
+        domain: 'bobabhai.com',
+        industry: 'QSR & Bubble Tea D2C',
+        overview: 'Fast-growing Indian QSR and bubble tea brand scaling across cloud kitchens, high-street outlets, and delivery platforms nationwide.',
+        signalSummary: 'Recent $18M Series B funding and planned store expansion reported by Inc42 in November 2026; outlet count and deployment are company-reported.',
+        signalVerified: true,
+        signalTypes: ['funding', 'stores'],
+        signalDate: 'November 2026 (Inc42)',
+        signalOutdated: false,
+        sourceUrl: 'https://inc42.com/buzz/boba-bhai-bags-18-mn-to-build-a-multi-brand-qsr-chain/',
+        sourceLabel: 'Inc42',
+        whyNow: 'QSR brands scaling dozens of outlets face high-frequency local vendor payments, outlet-level operational expenses, and tight unit-economics tracking.',
+        volopayUseCase: 'Qualify how outlet managers handle daily store-level purchases and how central finance approves and reconciles high-volume food/packaging vendor invoices.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: Finance Head / CFO',
+        suggestedPersona: 'CFO / Finance Head',
+        linkedinUrl: 'https://www.linkedin.com/search/results/all/?keywords=Kishore%20SM%20Boba%20Bhai',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'No current finance decision-maker independently verified. Inc42 reports founder Dhruv Kohli; verify an active finance lead before personalization.',
+        outreachStatus: 'Researching',
+        outreach: {
+          liConnect: 'Hi — I saw Boba Bhai’s recent funding and expansion plans. I work with finance teams on spend controls and would be glad to connect with the person leading finance.',
+          liDm: 'Hi — I saw Inc42’s coverage of Boba Bhai’s Series B and planned store growth. We help teams manage outlet card spend, approvals and reconciliation alongside current accounting systems. Who would be the right person to speak with about finance operations?',
+          email: 'Subject: Managing multi-outlet spend & vendor payouts at Boba Bhai\n\nHi there,\n\nI’ve been following Boba Bhai’s multi-city QSR outlet expansion.\n\nScaling physical outlets across cities typically multiplies local operational expenses, supplier invoices, and approval bottlenecks for lean finance teams.\n\nVolopay helps consumer and QSR brands issue controlled corporate cards for outlet expenses and automate vendor payment approvals alongside their existing accounting software.\n\nCould you point me to the right person to speak with about finance operations?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Hi there — following up once on my note about spend workflows for a multi-location team. If this sits with someone else at Boba Bhai, I’d appreciate a pointer. If it’s not a priority, no problem.'
+        }
+      },
+      {
+        id: 'troovy',
+        name: 'Troovy',
+        website: 'https://www.troovyfoods.com',
+        domain: 'troovyfoods.com',
+        industry: 'Kids Nutrition & Healthy Foods',
+        overview: 'Clean-label children’s nutrition and healthy snacks brand selling sauces, spreads, and wholesome snacks across D2C and quick-commerce platforms.',
+        signalSummary: 'Raised ₹100 crore in October 2026; the company said funds will support R&D, manufacturing capacity and distribution across quick-commerce and offline channels.',
+        signalVerified: true,
+        signalTypes: ['funding', 'qcommerce'],
+        signalDate: 'October 2026 (Economic Times)',
+        signalOutdated: false,
+        sourceUrl: 'https://economictimes.indiatimes.com/industry/cons-products/food/snacking-brand-troovy-raises-fresh-funding-of-rs-100-crore/articleshow/135223789.cms',
+        sourceLabel: 'Economic Times',
+        whyNow: 'A reported funding round and investment in manufacturing capacity may add finance workflow complexity; qualify the team’s current needs.',
+        volopayUseCase: 'Qualify whether marketing ad-spend cards, co-manufacturer vendor bills, and employee reimbursements are tracked in separate silos.',
+        decisionMaker: 'Mansi Baranwal',
+        title: 'Co-founder & CEO',
+        suggestedPersona: 'Director of Finance / Finance Head',
+        linkedinUrl: 'https://www.linkedin.com/in/mansibaranwal/',
+        linkedinVerified: true,
+        verificationStatus: 'Verified',
+        verificationNote: 'Mansi Baranwal’s direct LinkedIn profile identifies her with Troovy; current founder role is corroborated by Inc42 and Troovy investor Fireside Ventures. No CFO contact has been verified.',
+        outreachStatus: 'Researching',
+        outreach: {
+          liConnect: 'Hi Mansi — I saw Troovy’s recent funding news and plans to build manufacturing and distribution capacity. I work with finance teams on spend workflows and would be glad to connect.',
+          liDm: 'Hi Mansi, I saw Troovy’s ₹100 crore round and plans to invest in manufacturing and distribution. We help teams manage card limits, expenses, approvals and vendor payments alongside their current systems. Is finance workflow scale something you’re reviewing?',
+          email: 'Subject: Finance workflows as Troovy scales\n\nHi Mansi,\n\nI saw coverage of Troovy’s ₹100 crore raise and plans to expand manufacturing capacity and distribution.\n\nScaling high-velocity FMCG inventory across Blinkit, Zepto, and Instamart often brings higher vendor invoice volume, co-packer payouts, and performance marketing card spend.\n\nVolopay works alongside your existing accounting setup to centralize corporate cards, approval workflows, and vendor payments.\n\nWould a brief conversation be useful to see whether any of this fits Troovy’s plans?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Hi Mansi — just a quick follow-up on my note below. If your current banking and accounting setup already gives your team complete visibility into marketing cards and vendor approvals, that’s great. If not, happy to compare notes briefly.'
+        }
+      },
+      {
+        id: 'pant-project',
+        name: 'The Pant Project',
+        website: 'https://www.pantproject.com',
+        domain: 'pantproject.com',
+        industry: 'Custom & Ready-to-Wear Apparel',
+        overview: 'Direct-to-consumer custom-made and ready-to-wear menswear brand expanding from online custom tailoring into physical experience stores in metro cities.',
+        signalSummary: '2024 store launches are historical and excluded from scoring. A May 2026 interview reported 15 stores and a plan to open 15 more; the plan is not treated as completed.',
+        signalVerified: true,
+        signalTypes: ['stores', 'categories'],
+        signalDate: '2024 — Historical (Reported in Economic Times)',
+        signalOutdated: true,
+        sourceUrl: 'https://indianretailer.com/interview/retail-people/profiles/why-pant-projects-custom-pants-are-changing-way-india-dresses',
+        sourceLabel: 'Economic Times',
+        whyNow: 'Operating physical retail showrooms alongside made-to-order tailoring supply chains requires tight tracking of store expenses, fabric vendor payouts, and alteration/logistics costs.',
+        volopayUseCase: 'Explore whether store-level operational expenses and multi-vendor textile/logistics payments can be streamlined with automated approval matrices.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: Founder / Finance Lead',
+        suggestedPersona: 'VP Finance / Finance Controller',
+        linkedinUrl: 'https://www.linkedin.com/search/results/all/?keywords=Amit%20Asher%20The%20Pant%20Project',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'Amit Asher is not substantiated as a current decision-maker in the sources reviewed; contact is deliberately left unverified. The linked 2024 source is historical.',
+        outreachStatus: 'Researching',
+        outreach: {
+          liConnect: 'Hi — I read about The Pant Project’s store rollout and plans to grow its offline presence. I work with finance teams on spend controls and would be glad to connect with the person leading finance.',
+          liDm: 'Hi — I saw recent coverage of The Pant Project’s store expansion plans. We help teams manage store expenses, approvals and vendor payments alongside their existing systems. Who would be the right person to speak with about finance operations?',
+          email: 'Subject: Spend workflows as The Pant Project expands\n\nHi there,\n\nI read about The Pant Project’s offline expansion plans and wanted to introduce myself.\n\nRunning offline retail locations alongside custom tailoring operations often introduces decentralized store expenses, fabric supplier bills, and multi-step approvals.\n\nVolopay integrates with your existing accounting software to give finance teams real-time corporate card controls, expense tracking, and vendor payment workflows.\n\nCould you point me to the person who oversees finance operations?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Hi there — following up once on my note about spend workflows for a growing store network. If someone else owns finance operations, I’d appreciate a pointer. If now isn’t the right time, no worries.'
+        }
+      },
+      {
+        id: 'newme',
+        name: 'NEWME',
+        website: 'https://newme.asia',
+        domain: 'newme.asia',
+        industry: 'Gen-Z Fast Fashion',
+        overview: 'Tech-enabled Gen-Z fast-fashion brand offering weekly trend drops across mobile app, web, and high-footfall physical retail stores across Indian metros.',
+        signalSummary: 'Raised $18M Series A funding led by Accel and aggressively rolling out offline retail stores across Tier-1 cities.',
+        signalVerified: true,
+        signalTypes: ['funding', 'stores'],
+        signalDate: '2024 — Historical (Reported in Inc42 / TechCrunch)',
+        signalOutdated: true,
+        sourceUrl: 'https://inc42.com/buzz/gen-z-fashion-brand-newme-raises-18-mn-from-accel-others/',
+        sourceLabel: 'Inc42',
+        whyNow: 'Fresh $18M Series A capital combined with rapid retail store openings and fast-turnaround apparel sourcing creates high transaction velocity across stores, merchandisers, and vendors.',
+        volopayUseCase: 'Qualify how store managers, visual merchandisers, and buying teams manage field expenses and rapid vendor onboarding post-Series A.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: Head of Finance / Finance Controller',
+        suggestedPersona: 'Head of Finance / Finance Controller / CFO',
+        linkedinUrl: 'https://www.linkedin.com/search/results/people/?keywords=Finance%20NEWME%20asia',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'No specific finance head name was confirmed without guessing. Use the LinkedIn search link to identify the active Head of Finance or Controller.',
+        outreachStatus: 'Not contacted',
+        outreach: {
+          liConnect: 'Hi — following NEWME’s $18M Series A and rapid retail store rollout across metro cities. Scaling fast-fashion omnichannel ops at that speed is impressive. Would love to connect.',
+          liDm: 'Congrats on NEWME’s Series A and physical store expansion. When fast-fashion brands scale retail stores and weekly supply drops simultaneously, store-level cards and vendor payment approvals often get complex. Curious how your finance team manages field and store spend today?',
+          email: 'Subject: Spend visibility & store card controls for NEWME’s retail rollout\n\nHi [Name],\n\nCongratulations on NEWME’s $18M Series A and rapid offline store expansion.\n\nScaling physical stores alongside weekly apparel drops typically increases store-level operational spend, merchandiser travel, and vendor invoice volume.\n\nVolopay works alongside your existing bank and accounting stack to provide controlled corporate cards, automated expense tracking, and structured vendor approvals.\n\nWould it be worth a quick 15-minute look to see if this fits NEWME’s finance roadmap?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Circling back briefly on my note below—if your current setup already gives full visibility across store expenses and vendor approvals, no action needed. Otherwise, happy to share a quick overview.'
+        }
+      },
+      {
+        id: 'nat-habit',
+        name: 'Nat Habit',
+        website: 'https://www.nathabit.in',
+        domain: 'nathabit.in',
+        industry: 'Fresh Ayurvedic Personal Care',
+        overview: 'D2C personal care brand crafting fresh, kitchen-made Ayurvedic beauty and wellness products with daily manufacturing and omnichannel distribution.',
+        signalSummary: 'Raised $10.2M Series B funding and expanded across quick-commerce and offline retail touchpoints.',
+        signalVerified: true,
+        signalTypes: ['funding', 'qcommerce'],
+        signalDate: '2024 — Historical (Reported in Economic Times / Inc42)',
+        signalOutdated: true,
+        sourceUrl: 'https://inc42.com/buzz/d2c-personal-care-brand-nat-habit-bags-10-2-mn-series-b/',
+        sourceLabel: 'Inc42',
+        whyNow: 'Fresh daily manufacturing plus quick-commerce and offline expansion requires high-frequency raw ingredient procurement, packaging vendor payouts, and multi-channel marketing spend.',
+        volopayUseCase: 'Qualify whether procurement teams and marketing managers have granular card/invoice approval controls as Series B capital is deployed.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: CFO / Head of Finance',
+        suggestedPersona: 'CFO / Head of Finance',
+        linkedinUrl: 'https://www.linkedin.com/search/results/people/?keywords=Finance%20Nat%20Habit',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'Finance leader name requires direct LinkedIn verification before outreach.',
+        outreachStatus: 'Not contacted',
+        outreach: {
+          liConnect: 'Hi — following Nat Habit’s $10.2M Series B and expansion across quick-commerce and retail. Scaling fresh Ayurvedic manufacturing at D2C speed is fascinating. Would love to connect.',
+          liDm: 'Congrats on Nat Habit’s Series B and omnichannel push. As fresh-manufacturing D2C brands scale procurement and quick-commerce operations, finance teams often look for tighter vendor payment approvals and ad-spend card controls. Open to a brief chat on how your team handles this?',
+          email: 'Subject: Vendor approvals & spend control as Nat Habit scales post-Series B\n\nHi [Name],\n\nCongratulations on Nat Habit’s $10.2M Series B round and expansion across quick-commerce and offline retail.\n\nScaling daily manufacturing alongside multi-channel distribution typically increases raw-material vendor invoices and marketing card spend.\n\nVolopay layers onto your existing accounting software to streamline corporate card controls, employee expenses, and vendor payment workflows.\n\nWould you be open to a brief 15-minute conversation next week?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Following up briefly on my note below—happy to share how other Series B D2C brands centralize vendor approvals and corporate cards alongside their existing accounting system.'
+        }
+      },
+      {
+        id: 'comet',
+        name: 'Comet',
+        website: 'https://www.wearcomet.com',
+        domain: 'wearcomet.com',
+        industry: 'Lifestyle Sneakers',
+        overview: 'Homegrown lifestyle sneaker brand known for limited-edition drops, bold design language, and community-led D2C growth.',
+        signalSummary: 'Raised $5M Series A funding led by Elevation Capital to scale product drops, supply chain, and brand presence.',
+        signalVerified: true,
+        signalTypes: ['funding', 'categories'],
+        signalDate: '2024 — Historical (Reported in Inc42 / Entrackr)',
+        signalOutdated: true,
+        sourceUrl: 'https://entrackr.com/2024/08/d2c-sneaker-brand-comet-raises-5-mn-in-series-a/',
+        sourceLabel: 'Entrackr',
+        whyNow: 'Post-Series A scaling in footwear involves complex overseas/domestic component suppliers, sample logistics, pop-up events, and performance marketing spend.',
+        volopayUseCase: 'Qualify whether multi-currency supplier payments, pop-up event expenses, and marketing card limits are becoming harder to track via bank statements.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: Founder / Finance Controller',
+        suggestedPersona: 'Co-Founder / Finance Controller',
+        linkedinUrl: 'https://www.linkedin.com/search/results/people/?keywords=Finance%20Wear%20Comet',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'Identify active Finance Controller or Co-Founder overseeing finance on LinkedIn prior to outreach.',
+        outreachStatus: 'Not contacted',
+        outreach: {
+          liConnect: 'Hi — huge fan of Comet’s sneaker drops and congrats on the $5M Series A with Elevation Capital. Would love to connect and follow the brand’s growth.',
+          liDm: 'Congrats on Comet’s Series A! When sneaker and footwear brands scale drops and supplier networks post-Series A, tracking marketing cards, pop-up event spend, and vendor invoices cleanly becomes super important. Curious how your team manages spend approvals today?',
+          email: 'Subject: Spend visibility & vendor workflows as Comet scales post-Series A\n\nHi [Name],\n\nCongratulations on Comet’s $5M Series A round.\n\nAs footwear brands scale drop frequency, supplier runs, and offline pop-ups, finance teams often look for cleaner control over corporate cards, employee reimbursements, and vendor payouts.\n\nVolopay works alongside your existing accounting setup to give real-time visibility and approval controls without slowing down the team.\n\nWould it be worth a quick 15-minute chat to explore if this is relevant right now?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Bumping this up briefly—if your current bank cards and accounting workflow already cover everything you need, great. If not, happy to share a quick look at how Volopay helps Series A D2C teams.'
+        }
+      },
+      {
+        id: 'sleepycat',
+        name: 'SleepyCat',
+        website: 'https://www.sleepycat.in',
+        domain: 'sleepycat.in',
+        industry: 'Sleep & Home Solutions',
+        overview: 'Direct-to-consumer mattress and sleep solutions company expanding from bed-in-a-box e-commerce into physical experience stores and home categories.',
+        signalSummary: 'Omnichannel expansion into physical experience stores across metros alongside marketplace and home category growth.',
+        signalVerified: true,
+        signalTypes: ['stores', 'categories'],
+        signalDate: '2024 — Historical (Reported in YourStory)',
+        signalOutdated: true,
+        sourceUrl: 'https://yourstory.com/companies/sleepycat',
+        sourceLabel: 'YourStory',
+        whyNow: 'Operating physical sleep experience centers alongside bulky-goods logistics and marketplace campaigns creates multi-location operational spend.',
+        volopayUseCase: 'Qualify whether experience-store expenses, regional logistics vendor bills, and marketing cards are reconciled manually.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: Finance Head / COO',
+        suggestedPersona: 'Finance Head / COO',
+        linkedinUrl: 'https://www.linkedin.com/search/results/people/?keywords=Finance%20SleepyCat',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'Contact name requires LinkedIn verification before outreach.',
+        outreachStatus: 'Not contacted',
+        outreach: {
+          liConnect: 'Hi — following SleepyCat’s expansion into physical experience stores and broader home categories. Would love to connect.',
+          liDm: 'Congrats on SleepyCat’s omnichannel store growth. As D2C home brands expand physical experience centers, managing store-level expenses and vendor approvals cleanly becomes key. Curious how your finance team handles that workflow today?',
+          email: 'Subject: Store & vendor spend controls as SleepyCat scales omnichannel\n\nHi [Name],\n\nI’ve been following SleepyCat’s expansion across physical experience stores and new sleep/home categories.\n\nOperating offline retail touchpoints alongside D2C logistics often increases decentralized store spend and vendor invoice approvals.\n\nVolopay sits alongside your existing accounting software to centralize corporate cards, expense tracking, and vendor payouts.\n\nOpen to a brief 15-minute chat next week to see if this fits your setup?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Following up briefly on my note below—happy to share how other omnichannel D2C brands streamline store expenses without changing their accounting software.'
+        }
+      },
+      {
+        id: 'basil',
+        name: 'Basil',
+        website: 'https://www.basil.co.in',
+        domain: 'basil.co.in',
+        industry: 'Kids Lifestyle & Bento Boxes',
+        overview: 'Modern kids lifestyle and mealtime brand offering ergonomic bento boxes and accessories across D2C and quick-commerce channels.',
+        signalSummary: 'Raised early-stage seed funding and expanded distribution across D2C and quick-commerce platforms.',
+        signalVerified: true,
+        signalTypes: ['funding', 'qcommerce'],
+        signalDate: '2024 — Historical (Reported in Inc42)',
+        signalOutdated: true,
+        sourceUrl: 'https://inc42.com/buzz/kids-lifestyle-brand-basil-raises-seed-funding/',
+        sourceLabel: 'Inc42',
+        whyNow: 'Early-stage D2C brands scaling onto quick-commerce right after seed funding often have lean teams where founders spend too much time on vendor payouts and card reconciliation.',
+        volopayUseCase: 'Qualify whether founders are manually approving supplier invoices and tracking Meta/Google ad cards across spreadsheets.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: Founder / Head of Operations',
+        suggestedPersona: 'Founder / Head of Operations',
+        linkedinUrl: 'https://www.linkedin.com/search/results/people/?keywords=Basil%20bento%20founder',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'Verify Founder / Ops lead on LinkedIn before sending outreach.',
+        outreachStatus: 'Not contacted',
+        outreach: {
+          liConnect: 'Hi — loved seeing Basil’s growth in kids lifestyle and recent seed funding milestone. Would love to connect and follow the brand.',
+          liDm: 'Congrats on Basil’s seed round and quick-commerce traction! Lean D2C teams scaling fast often look for simple ways to separate ad cards, track vendor invoices, and keep Tally/Zoho clean without hiring a large finance team early. Curious how you manage that today?',
+          email: 'Subject: Keeping finance ops lean as Basil scales post-seed\n\nHi [Name],\n\nCongratulations on Basil’s seed funding and traction across D2C and quick-commerce.\n\nAt this stage, founders and ops leads often find themselves spending too much time chasing ad-card receipts and manually processing vendor payouts.\n\nVolopay works alongside your existing bank and accounting software to automate expense tracking, card limits, and vendor payments.\n\nWould a quick 15-minute intro be helpful as you scale?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Circling back briefly—happy to share a quick look at how seed-stage D2C teams automate expense and vendor workflows without adding finance headcount.'
+        }
+      },
+      {
+        id: 'boldfit',
+        name: 'Boldfit',
+        website: 'https://www.boldfit.in',
+        domain: 'boldfit.in',
+        industry: 'Fitness & Sports Equipment',
+        overview: 'Bengaluru-based fitness, gym accessories, and sports nutrition brand with high-velocity marketplace, D2C, and quick-commerce distribution.',
+        signalSummary: 'Rapid quick-commerce and marketplace scaling across fitness gear and supplements categories.',
+        signalVerified: true,
+        signalTypes: ['qcommerce', 'categories'],
+        signalDate: '2024 — Historical (Reported in YourStory)',
+        signalOutdated: true,
+        sourceUrl: 'https://yourstory.com/2024/03/bootstrapped-d2c-fitness-brand-boldfit-growth',
+        sourceLabel: 'YourStory',
+        whyNow: 'High-SKU fitness and supplement brands scaling on quick-commerce manage hundreds of supplier SKUs, creator/athlete payouts, and large performance marketing budgets.',
+        volopayUseCase: 'Qualify how creator/influencer payouts, supplier invoices, and multi-channel ad spend cards are controlled and reconciled.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: Finance Head / Founder',
+        suggestedPersona: 'Finance Head / Founder',
+        linkedinUrl: 'https://www.linkedin.com/search/results/people/?keywords=Finance%20Boldfit',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'Confirm active Finance Head or Founder contact on LinkedIn before outreach.',
+        outreachStatus: 'Not contacted',
+        outreach: {
+          liConnect: 'Hi — impressive seeing Boldfit’s dominance across fitness accessories and quick-commerce channels. Would love to connect.',
+          liDm: 'Hi — following Boldfit’s rapid expansion across fitness categories and quick-commerce. Managing high SKU velocity, creator payouts, and performance marketing cards at that scale is impressive. Curious how your finance team keeps spend visibility tight today?',
+          email: 'Subject: Spend visibility & vendor workflows for Boldfit’s high-SKU scale\n\nHi [Name],\n\nI’ve been following Boldfit’s rapid growth across fitness accessories, supplements, and quick-commerce channels.\n\nScaling hundreds of SKUs alongside creator campaigns and performance marketing often creates high volume across corporate cards and vendor payouts.\n\nVolopay works alongside your existing accounting setup to centralize card controls, approvals, and vendor payments.\n\nWould it be worth a quick 15-minute chat to see if this could help your finance workflow?\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Following up briefly on my note below—if your current banking and accounting setup already handles multi-channel spend cleanly, great. If not, happy to compare notes.'
+        }
+      },
+      {
+        id: 'zavya',
+        name: 'Zavya',
+        website: 'https://www.zavya.co',
+        domain: 'zavya.co',
+        industry: 'Demi-Fine Silver Jewellery',
+        overview: 'Emerging Indian D2C demi-fine sterling silver jewellery brand retailing via its D2C storefront and major fashion marketplaces.',
+        signalSummary: 'Needs verification — early-stage D2C silver jewellery brand scaling online and marketplace catalog (no verified recent funding/store press release).',
+        signalVerified: false,
+        signalTypes: [],
+        signalDate: 'Needs verification',
+        sourceUrl: 'https://www.zavya.co',
+        sourceLabel: 'Official Website (Verify signals)',
+        whyNow: 'Placed in Research tier until a verifiable expansion trigger (institutional funding, offline kiosk/store rollout, or major hiring) is confirmed.',
+        volopayUseCase: 'Monitor for upcoming offline retail pop-ups or institutional fundraising before initiating outbound sequences.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: Founder / Finance Lead',
+        suggestedPersona: 'Founder / Finance Lead',
+        linkedinUrl: 'https://www.linkedin.com/search/results/people/?keywords=Zavya%20jewellery',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'Data Integrity Flag: No verified recent funding or store-count press release found. Awarded 0 signal points until verified.',
+        outreachStatus: 'Researching',
+        outreach: {
+          liConnect: 'Hi — enjoying Zavya’s minimalist silver jewellery designs and D2C storefront. Would love to connect and follow your brand’s journey.',
+          liDm: 'Hi — following Zavya’s growth in the demi-fine jewellery space. As D2C jewellery brands scale marketplaces and vendor operations, we help finance teams simplify ad-spend cards and supplier payouts alongside Tally/Zoho. Happy to share notes whenever relevant.',
+          email: 'Subject: Quick intro — supporting growing D2C jewellery brands\n\nHi [Name],\n\nI’ve been following Zavya’s growth in the demi-fine silver jewellery category.\n\nAs D2C brands expand product drops and vendor networks, Volopay helps founders and finance teams streamline corporate card spend, approvals, and vendor payments alongside their existing accounting software.\n\nHappy to connect whenever finance automation becomes a priority for your team.\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Circling back briefly—no rush at all, just wanted to leave our details in case Zavya scales offline retail or vendor operations over the coming quarters.'
+        }
+      },
+      {
+        id: 'secret-alchemist',
+        name: 'Secret Alchemist',
+        website: 'https://www.secretalchemist.com',
+        domain: 'secretalchemist.com',
+        industry: 'Aromatherapy & Clean Fragrance',
+        overview: 'Clean wellness, essential oils, and botanical fragrance D2C brand focused on aromatherapy and clean personal care.',
+        signalSummary: 'Needs verification — clean beauty & fragrance brand expanding D2C storefront and retail partnerships (requires verified press citation).',
+        signalVerified: false,
+        signalTypes: [],
+        signalDate: 'Needs verification',
+        sourceUrl: 'https://www.secretalchemist.com',
+        sourceLabel: 'Official Website (Verify signals)',
+        whyNow: 'Placed in Research tier until recent fundraising or retail distribution expansion is confirmed via credible business media.',
+        volopayUseCase: 'Monitor for offline beauty retail partnerships or funding announcements that trigger multi-vendor procurement and marketing spend.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: Founder / Operations Head',
+        suggestedPersona: 'Founder / Head of Operations',
+        linkedinUrl: 'https://www.linkedin.com/search/results/people/?keywords=Secret%20Alchemist',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'Data Integrity Flag: Growth signal requires third-party verification before scoring or active outbound.',
+        outreachStatus: 'Researching',
+        outreach: {
+          liConnect: 'Hi — love what you’re building at Secret Alchemist in clean fragrance and aromatherapy. Would love to connect.',
+          liDm: 'Hi — following Secret Alchemist’s growth in clean wellness and fragrance. When D2C personal care brands expand retail and supplier networks, Volopay helps keep corporate cards, reimbursements, and vendor payouts organized alongside Tally/Zoho. Happy to connect!',
+          email: 'Subject: Simplifying vendor & card spend for Secret Alchemist\n\nHi [Name],\n\nI’ve been following Secret Alchemist’s work in clean fragrance and aromatherapy.\n\nAs D2C wellness brands scale supplier relationships and performance marketing, Volopay works alongside your existing accounting setup to streamline card controls and vendor payments.\n\nWould be glad to connect whenever exploring finance tools makes sense for your team.\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Following up briefly on my note below—happy to share a quick overview whenever finance ops and vendor workflows are top of mind.'
+        }
+      },
+      {
+        id: 'the-sweet-change',
+        name: 'The Sweet Change',
+        website: 'https://www.thesweetchange.com',
+        domain: 'thesweetchange.com',
+        industry: 'Healthy Confectionery & Snacks',
+        overview: 'Emerging Indian better-for-you confectionery and clean snacking D2C brand.',
+        signalSummary: 'Needs verification — early-stage healthy confectionery D2C brand (no verified institutional funding or store expansion coverage found).',
+        signalVerified: false,
+        signalTypes: [],
+        signalDate: 'Needs verification',
+        sourceUrl: 'https://www.thesweetchange.com',
+        sourceLabel: 'Official Website (Verify signals)',
+        whyNow: 'Early-stage research account; track for quick-commerce onboarding (Blinkit/Zepto) or seed funding before prioritizing.',
+        volopayUseCase: 'Qualify early founder-led expense and supplier payment workflows once distribution expands.',
+        decisionMaker: 'Not verified',
+        title: 'Suggested: Founder',
+        suggestedPersona: 'Founder',
+        linkedinUrl: 'https://www.linkedin.com/search/results/people/?keywords=The%20Sweet%20Change',
+        linkedinVerified: false,
+        verificationStatus: 'Needs verification',
+        verificationNote: 'Data Integrity Flag: No unverified funding or expansion metrics invented. Scored 0 pts under strict verification rules.',
+        outreachStatus: 'Researching',
+        outreach: {
+          liConnect: 'Hi — great seeing The Sweet Change’s focus on better-for-you confectionery in India. Would love to connect.',
+          liDm: 'Hi — following The Sweet Change’s journey in healthy snacking. As emerging food brands scale quick-commerce and supplier runs, Volopay helps founders simplify vendor payouts and card tracking without extra overhead. Happy to connect!',
+          email: 'Subject: Supporting The Sweet Change as you scale distribution\n\nHi [Name],\n\nGreat seeing what you’re building with The Sweet Change in better-for-you confectionery.\n\nAs emerging D2C food brands scale supplier orders and digital marketing, Volopay works alongside existing accounting tools to keep card spend and vendor payments simple.\n\nHappy to stay in touch as you grow.\n\nBest,\nGrowth Team, Volopay',
+          followUp: 'Circling back briefly—wishing the team great momentum with upcoming launches, and happy to chat whenever finance workflows become a priority.'
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'volopay_d2c_growth_radar_v3';
+    let prospects = [];
+    let selectedProspectId = null;
+
+    function loadProspects() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            prospects = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Error reading localStorage:', e);
+      }
+      prospects = JSON.parse(JSON.stringify(INITIAL_PROSPECTS));
+      saveProspects();
+    }
+
+    function saveProspects() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(prospects));
+      } catch (e) {
+        console.error('Error saving to localStorage:', e);
+      }
+    }
+
+    function resetDemoData() {
+      prospects = JSON.parse(JSON.stringify(INITIAL_PROSPECTS));
+      saveProspects();
+      populateIndustryDropdown();
+      renderDashboard();
+      if (selectedProspectId) {
+        const stillExists = prospects.some((p) => p.id === selectedProspectId);
+        if (stillExists) {
+          openDrawer(selectedProspectId);
+        } else {
+          closeDrawer();
+        }
+      }
+      showToast('Dataset reset to evidence-reviewed defaults.');
+    }
+
+    // =========================================================================
+    // 4. TRANSPARENT SCORING ENGINE (Zero points for unverified signals)
+    // =========================================================================
+    function isValidHttpUrl(value) {
+      if (!value) return false;
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function isApprovedFinanceRole(title) {
+      if (!title) return false;
+      const t = title.toLowerCase();
+      const approvedPatterns = [
+        'cfo',
+        'chief financial officer',
+        'finance head',
+        'head of finance',
+        'vp finance',
+        'vice president finance',
+        'finance controller',
+        'financial controller',
+        'director of finance',
+        'finance director'
+      ];
+      return approvedPatterns.some((pattern) => t.includes(pattern));
+    }
+
+    function calculateProspectScore(prospect) {
+      let score = 0;
+      const reasons = [];
+
+      // Evidence-bearing, current signal points only. Historical and unverified records get zero.
+      if (prospect.signalVerified && !prospect.signalOutdated && Array.isArray(prospect.signalTypes)) {
+        [...new Set(prospect.signalTypes)].forEach((type) => {
+          const rule = SIGNAL_RULES[type];
+          if (rule) {
+            score += rule.points;
+            reasons.push({ label: `${rule.label} (+${rule.points})`, verified: true });
+          }
+        });
+      } else if (prospect.signalOutdated) {
+        reasons.push({ label: 'Historical 2024 signal — excluded (0 pts)', verified: false });
+      } else {
+        reasons.push({ label: 'Unverified growth signal (0 pts)', verified: false });
+      }
+
+      // A verified finance buyer requires a direct /in/ profile, auditable role evidence, and an approved finance role.
+      const hasDirectLinkedin =
+        Boolean(prospect.linkedinUrl) &&
+        prospect.linkedinUrl.startsWith('https://www.linkedin.com/in/') &&
+        !prospect.linkedinUrl.includes('/search/');
+      const hasAuditableEvidence =
+        Boolean(prospect.roleEvidenceNote && prospect.roleEvidenceNote.trim()) &&
+        isValidHttpUrl(prospect.roleEvidenceUrl);
+      const hasVerifiedIdentity =
+        prospect.verificationStatus === 'Verified' &&
+        Boolean(prospect.decisionMaker) &&
+        prospect.decisionMaker !== 'Not verified' &&
+        prospect.linkedinVerified === true &&
+        hasDirectLinkedin &&
+        hasAuditableEvidence;
+
+      if (hasVerifiedIdentity && isApprovedFinanceRole(prospect.title)) {
+        reasons.push({ label: 'Verified finance decision-maker (+10)', verified: true });
+      } else if (hasVerifiedIdentity) {
+        reasons.push({ label: `Verified non-finance role — ${prospect.title} (0 pts)`, verified: false });
+      } else {
+        reasons.push({ label: 'Contact needs verification (0 pts)', verified: false });
+      }
+
+      // Signal weights total 95; reserve the overall maximum of 100 and +10 for contact.
+      const contactPoints = reasons.some((reason) => reason.label === 'Verified finance decision-maker (+10)') ? 10 : 0;
+      score = Math.min(score, 90) + contactPoints;
+
+      // Determine Priority Tier
+      let priority = 'Research';
+      if (!prospect.signalVerified || prospect.signalOutdated) {
+        priority = 'Research';
+      } else if (score >= 45) {
+        priority = 'High';
+      } else if (score >= 25) {
+        priority = 'Medium';
+      } else {
+        priority = 'Research';
+      }
+
+      return { score, priority, reasons };
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & UI RENDERING
+    // =========================================================================
+    function switchTab(tabName) {
+      const tabs = ['radar', 'scoring', 'workflow', 'add'];
+      tabs.forEach((t) => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const tabBtn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          viewEl.classList.remove('hidden');
+          tabBtn.classList.add('border-emerald-600', 'text-emerald-700');
+          tabBtn.classList.remove('border-transparent', 'text-slate-500');
+        } else {
+          viewEl.classList.add('hidden');
+          tabBtn.classList.remove('border-emerald-600', 'text-emerald-700');
+          tabBtn.classList.add('border-transparent', 'text-slate-500');
+        }
+      });
+      lucide.createIcons();
+    }
+
+    function populateIndustryDropdown() {
+      const select = document.getElementById('filter-industry');
+      const currentVal = select.value;
+      const industries = [...new Set(prospects.map((p) => p.industry))].sort();
+      select.innerHTML = '<option value="ALL">All Industries</option>';
+      industries.forEach((ind) => {
+        const opt = document.createElement('option');
+        opt.value = ind;
+        opt.textContent = ind;
+        select.appendChild(opt);
+      });
+      if (industries.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function getFilteredAndSortedProspects() {
+      const searchQuery = document.getElementById('filter-search').value.trim().toLowerCase();
+      const industryFilter = document.getElementById('filter-industry').value;
+      const priorityFilter = document.getElementById('filter-priority').value;
+      const signalFilter = document.getElementById('filter-signal').value;
+      const verificationFilter = document.getElementById('filter-verification').value;
+      const sortBy = document.getElementById('filter-sort').value;
+
+      const enriched = prospects.map((p) => ({
+        ...p,
+        scoring: calculateProspectScore(p)
+      }));
+
+      const filtered = enriched.filter((p) => {
+        // Search match (Company name, Decision-maker, Title, Industry)
+        if (searchQuery) {
+          const haystack = `${p.name} ${p.decisionMaker} ${p.title} ${p.industry} ${p.signalSummary}`.toLowerCase();
+          if (!haystack.includes(searchQuery)) return false;
+        }
+
+        // Industry match
+        if (industryFilter !== 'ALL' && p.industry !== industryFilter) return false;
+
+        // Priority match
+        if (priorityFilter !== 'ALL' && p.scoring.priority !== priorityFilter) return false;
+
+        // Growth Signal type match
+        if (signalFilter !== 'ALL') {
+          if (!p.signalVerified || p.signalOutdated || !p.signalTypes.includes(signalFilter)) return false;
+        }
+
+        // Verification Status match
+        if (verificationFilter !== 'ALL' && p.verificationStatus !== verificationFilter) return false;
+
+        return true;
+      });
+
+      // Sorting
+      filtered.sort((a, b) => {
+        if (sortBy === 'score-desc') {
+          return b.scoring.score - a.scoring.score || a.name.localeCompare(b.name);
+        }
+        if (sortBy === 'score-asc') {
+          return a.scoring.score - b.scoring.score || a.name.localeCompare(b.name);
+        }
+        if (sortBy === 'name-asc') {
+          return a.name.localeCompare(b.name);
+        }
+        if (sortBy === 'verified-first') {
+          const aVer = a.verificationStatus === 'Verified' ? 1 : 0;
+          const bVer = b.verificationStatus === 'Verified' ? 1 : 0;
+          return bVer - aVer || b.scoring.score - a.scoring.score;
+        }
+        return 0;
+      });
+
+      return filtered;
+    }
+
+    function updateKPIs() {
+      const enriched = prospects.map((p) => ({ ...p, scoring: calculateProspectScore(p) }));
+      const total = enriched.length;
+      const verifiedCount = enriched.filter((p) => p.verificationStatus === 'Verified' && p.linkedinVerified && p.decisionMaker && p.decisionMaker !== 'Not verified' && p.linkedinUrl && !p.linkedinUrl.includes('/search/')).length;
+      const highPriorityCount = enriched.filter((p) => p.scoring.priority === 'High').length;
+      const needsVerificationCount = enriched.filter(
+        (p) => p.verificationStatus !== 'Verified' || !p.linkedinVerified || !p.signalVerified || p.signalOutdated
+      ).length;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('nav-count-badge').textContent = total;
+      document.getElementById('kpi-verified').textContent = verifiedCount;
+      document.getElementById('kpi-high').textContent = highPriorityCount;
+      document.getElementById('kpi-unverified').textContent = needsVerificationCount;
+    }
+
+    function getPriorityBadgeHTML(priority) {
+      if (priority === 'High') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">High</span>';
+      }
+      if (priority === 'Medium') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">Medium</span>';
+      }
+      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Research</span>';
+    }
+
+    function getVerificationBadgeHTML(status) {
+      if (status === 'Verified') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <i data-lucide="check-circle-2" class="w-3 h-3"></i> Verified
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+        <i data-lucide="alert-circle" class="w-3 h-3"></i> Needs verification
+      </span>`;
+    }
+
+    function renderDashboard() {
+      updateKPIs();
+      const rows = getFilteredAndSortedProspects();
+      const tbody = document.getElementById('prospects-tbody');
+      const emptyState = document.getElementById('empty-state');
+      const counter = document.getElementById('results-counter');
+
+      counter.textContent = `Showing ${rows.length} of ${prospects.length} brands`;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = rows
+        .map((p) => {
+          const initials = p.name
+            .split(' ')
+            .map((w) => w[0])
+            .join('')
+            .substring(0, 2)
+            .toUpperCase();
+
+          const signalChips =
+            p.signalVerified && p.signalTypes.length > 0
+              ? (p.signalOutdated
+                  ? `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">Historical (2024) — 0 pts</span> `
+                  : '') +
+                p.signalTypes
+                  .map(
+                    (t) =>
+                      `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">${SIGNAL_RULES[t]?.label || t}</span>`
+                  )
+                  .join(' ')
+              : `<span class="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">Signal needs verification</span>`;
+
+          const dmDisplay =
+            p.decisionMaker && p.decisionMaker !== 'Not verified'
+              ? `<div class="font-semibold text-slate-900">${escapeHTML(p.decisionMaker)}</div>
+                 <div class="text-xs text-slate-500">${escapeHTML(p.title)}</div>`
+              : `<div class="font-medium text-slate-500 italic">Not verified</div>
+                 <div class="text-xs text-slate-600">${escapeHTML(p.title)}</div>`;
+
+          return `
+            <tr onclick="openDrawer('${p.id}')" class="hover:bg-slate-50/90 transition-colors cursor-pointer group">
+              <td class="py-4 px-4 align-top">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg bg-slate-900 text-white font-semibold text-xs flex items-center justify-center shrink-0 group-hover:bg-emerald-600 transition-colors">
+                    ${initials}
+                  </div>
+                  <div>
+                    <div class="font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors">${escapeHTML(p.name)}</div>
+                    <a href="${escapeHTML(p.website)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-xs text-slate-400 hover:text-emerald-600 hover:underline">
+                      ${escapeHTML(p.domain)}
+                    </a>
+                  </div>
+                </div>
+              </td>
+
+              <td class="py-4 px-4 align-top">
+                <span class="text-xs font-medium text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md inline-block">
+                  ${escapeHTML(p.industry)}
+                </span>
+              </td>
+
+              <td class="py-4 px-4 align-top">
+                <p class="text-xs text-slate-700 leading-relaxed line-clamp-2">${escapeHTML(p.signalSummary)}</p>
+                <div class="flex flex-wrap gap-1 mt-1.5">${signalChips}</div>
+              </td>
+
+              <td class="py-4 px-4 align-top">
+                ${dmDisplay}
+              </td>
+
+              <td class="py-4 px-4 align-top">
+                <div class="flex items-center gap-2">
+                  ${getPriorityBadgeHTML(p.scoring.priority)}
+                  <span class="text-xs font-bold text-slate-700">${p.scoring.score} pts</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">Status: ${escapeHTML(p.outreachStatus)}</div>
+              </td>
+
+              <td class="py-4 px-4 align-top">
+                ${getVerificationBadgeHTML(p.verificationStatus)}
+              </td>
+
+              <td class="py-4 px-4 align-top">
+                <a
+                  href="${escapeHTML(p.sourceUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onclick="event.stopPropagation()"
+                  class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800 hover:underline"
+                >
+                  <span>${escapeHTML(p.sourceLabel)}</span>
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+              </td>
+
+              <td class="py-4 px-4 align-top text-right">
+                <button
+                  onclick="event.stopPropagation(); openDrawer('${p.id}')"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-200 group-hover:border-emerald-300 group-hover:bg-emerald-50 group-hover:text-emerald-700 transition-colors cursor-pointer"
+                >
+                  <span>Inspect</span>
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      lucide.createIcons();
+    }
+
+    function clearFilters() {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-industry').value = 'ALL';
+      document.getElementById('filter-priority').value = 'ALL';
+      document.getElementById('filter-signal').value = 'ALL';
+      document.getElementById('filter-verification').value = 'ALL';
+      document.getElementById('filter-sort').value = 'score-desc';
+      renderDashboard();
+    }
+
+    // =========================================================================
+    // 6. INDIVIDUAL PROSPECT DETAIL DRAWER
+    // =========================================================================
+    function openDrawer(id) {
+      const p = prospects.find((item) => item.id === id);
+      if (!p) return;
+      selectedProspectId = id;
+
+      const scoring = calculateProspectScore(p);
+      const initials = p.name
+        .split(' ')
+        .map((w) => w[0])
+        .join('')
+        .substring(0, 2)
+        .toUpperCase();
+
+      document.getElementById('drawer-avatar').textContent = initials;
+      document.getElementById('drawer-company-name').textContent = p.name;
+      document.getElementById('drawer-industry').textContent = p.industry;
+
+      const webLink = document.getElementById('drawer-website-link');
+      webLink.href = p.website;
+      document.getElementById('drawer-website-text').textContent = p.domain;
+
+      // Priority badge
+      const prioEl = document.getElementById('drawer-priority-badge');
+      prioEl.textContent = `${scoring.priority} Priority`;
+      prioEl.className =
+        scoring.priority === 'High'
+          ? 'px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : scoring.priority === 'Medium'
+          ? 'px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200'
+          : 'px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+
+      // Status select
+      document.getElementById('drawer-status-select').value = p.outreachStatus || 'Not contacted';
+
+      // Score & reasons
+      document.getElementById('drawer-score-value').textContent = `${scoring.score} / 100 pts`;
+      document.getElementById('drawer-score-bar').style.width = `${scoring.score}%`;
+      document.getElementById('drawer-score-reasons').innerHTML = scoring.reasons
+        .map((r) =>
+          r.verified
+            ? `<span class="px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHTML(r.label)}</span>`
+            : `<span class="px-2.5 py-1 rounded-md text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">${escapeHTML(r.label)}</span>`
+        )
+        .join('');
+
+      // Overview, Signal, Source
+      document.getElementById('drawer-overview').textContent = p.overview;
+      document.getElementById('drawer-signal-text').textContent = p.signalSummary;
+      document.getElementById('drawer-signal-date').textContent = `Signal Date: ${p.signalDate}`;
+
+      const sigBadge = document.getElementById('drawer-signal-badge');
+      if (p.signalVerified && p.signalOutdated) {
+        sigBadge.textContent = 'Historical (2024) — 0 pts';
+        sigBadge.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+      } else if (p.signalVerified) {
+        sigBadge.textContent = 'Verified Growth Signal';
+        sigBadge.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else {
+        sigBadge.textContent = 'Needs verification';
+        sigBadge.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      }
+
+      const srcLink = document.getElementById('drawer-source-link');
+      srcLink.href = p.sourceUrl;
+      document.getElementById('drawer-source-label').textContent = `Source: ${p.sourceLabel}`;
+
+      // Verification Note Box
+      const noteBox = document.getElementById('drawer-verification-note-box');
+      if (p.verificationNote) {
+        noteBox.classList.remove('hidden');
+        document.getElementById('drawer-verification-note-text').textContent = p.verificationNote;
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      // Why Now & Volopay Use Case
+      document.getElementById('drawer-why-now').textContent = p.whyNow;
+      document.getElementById('drawer-use-case').textContent = p.volopayUseCase;
+
+      // Decision-Maker details
+      document.getElementById('drawer-dm-name').textContent = p.decisionMaker || 'Not verified';
+      document.getElementById('drawer-dm-title').textContent = p.title;
+
+      const dmBadge = document.getElementById('drawer-dm-badge');
+      if (p.verificationStatus === 'Verified') {
+        dmBadge.textContent = 'Verified';
+        dmBadge.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else {
+        dmBadge.textContent = 'Needs verification';
+        dmBadge.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      }
+
+      const liLink = document.getElementById('drawer-linkedin-link');
+      const resolvedLiUrl = p.linkedinUrl || `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(p.name)}`;
+      const isSearchUrl = resolvedLiUrl.includes('/search/');
+      liLink.href = resolvedLiUrl;
+      document.getElementById('drawer-linkedin-label').textContent =
+        p.linkedinVerified && !isSearchUrl ? 'View LinkedIn Profile' : 'Search & Verify on LinkedIn';
+
+      // Populate Outreach Messages
+      document.getElementById('outreach-li-connect').textContent = p.outreach.liConnect;
+      document.getElementById('outreach-li-dm').textContent = p.outreach.liDm;
+      document.getElementById('outreach-email').textContent = p.outreach.email;
+      document.getElementById('outreach-followup').textContent = p.outreach.followUp;
+
+      // Open drawer UI
+      switchDrawerTab('intel');
+      const overlay = document.getElementById('drawer-overlay');
+      const panel = document.getElementById('drawer-panel');
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        panel.classList.remove('translate-x-full');
+      });
+
+      lucide.createIcons();
+    }
+
+    function closeDrawer() {
+      const overlay = document.getElementById('drawer-overlay');
+      const panel = document.getElementById('drawer-panel');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        selectedProspectId = null;
+      }, 220);
+    }
+
+    function switchDrawerTab(tab) {
+      const intelView = document.getElementById('dview-intel');
+      const outreachView = document.getElementById('dview-outreach');
+      const intelBtn = document.getElementById('dtab-intel');
+      const outreachBtn = document.getElementById('dtab-outreach');
+
+      if (tab === 'intel') {
+        intelView.classList.remove('hidden');
+        outreachView.classList.add('hidden');
+        intelBtn.classList.add('border-emerald-600', 'text-emerald-700');
+        intelBtn.classList.remove('border-transparent', 'text-slate-500');
+        outreachBtn.classList.remove('border-emerald-600', 'text-emerald-700');
+        outreachBtn.classList.add('border-transparent', 'text-slate-500');
+      } else {
+        intelView.classList.add('hidden');
+        outreachView.classList.remove('hidden');
+        outreachBtn.classList.add('border-emerald-600', 'text-emerald-700');
+        outreachBtn.classList.remove('border-transparent', 'text-slate-500');
+        intelBtn.classList.remove('border-emerald-600', 'text-emerald-700');
+        intelBtn.classList.add('border-transparent', 'text-slate-500');
+      }
+      lucide.createIcons();
+    }
+
+    function updateProspectStatus(newStatus) {
+      if (!selectedProspectId) return;
+      const idx = prospects.findIndex((p) => p.id === selectedProspectId);
+      if (idx !== -1) {
+        prospects[idx].outreachStatus = newStatus;
+        saveProspects();
+        renderDashboard();
+        showToast(`Status updated to "${newStatus}"`);
+      }
+    }
+
+    // =========================================================================
+    // 7. ADD NEW PROSPECT HANDLER
+    // =========================================================================
+    function handleAddProspect(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('new-name').value.trim();
+      const website = document.getElementById('new-website').value.trim();
+      const industry = document.getElementById('new-industry').value.trim();
+      const signalVerified = document.getElementById('new-signal-verified').value === 'true';
+      const signalSummary = document.getElementById('new-signal-summary').value.trim();
+      const sourceUrl = document.getElementById('new-source-url').value.trim();
+      const sourceLabel = document.getElementById('new-source-label').value.trim();
+      const dmLinkedin = document.getElementById('new-dm-linkedin').value.trim();
+
+      const checkedSignals = [...new Set(Array.from(document.querySelectorAll('input[name="new-signals"]:checked')).map(
+        (cb) => cb.value
+      ))];
+
+      const rawDmName = document.getElementById('new-dm-name').value.trim();
+      const dmName = rawDmName || 'Not verified';
+      const dmTitle = document.getElementById('new-dm-title').value.trim();
+      const dmEvidence = document.getElementById('new-dm-evidence').value.trim();
+      const dmEvidenceUrl = document.getElementById('new-dm-evidence-url').value.trim();
+      const hasDirectLinkedin =
+        dmLinkedin.startsWith('https://www.linkedin.com/in/') && !dmLinkedin.includes('/search/');
+      const hasAuditableEvidence = dmEvidence.length > 0 && isValidHttpUrl(dmEvidenceUrl);
+      const dmStatus =
+        rawDmName && hasDirectLinkedin && hasAuditableEvidence
+          ? document.getElementById('new-dm-status').value
+          : 'Needs verification';
+      const useCase = document.getElementById('new-usecase').value.trim();
+
+      if (prospects.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) {
+        showToast('A prospect with this name already exists.');
+        document.getElementById('new-name').focus();
+        return;
+      }
+
+      let domain = website;
+      try {
+        domain = new URL(website).hostname.replace('www.', '');
+      } catch (_) {}
+
+      const greetingName = dmStatus === 'Verified' && dmName !== 'Not verified' ? dmName.split(' ')[0] : 'there';
+
+      const newProspect = {
+        id: 'custom-' + Date.now(),
+        name,
+        website,
+        domain,
+        industry,
+        overview: `${name} is an Indian consumer brand operating in the ${industry} space.`,
+        signalSummary: signalVerified ? signalSummary : `Needs verification — ${signalSummary}`,
+        signalVerified,
+        signalTypes: signalVerified ? checkedSignals : [],
+        signalDate: sourceLabel,
+        sourceUrl,
+        sourceLabel,
+        whyNow: signalVerified
+          ? `Recent expansion (${signalSummary}) creates potential complexity across corporate cards, vendor approvals, and multi-channel spend reconciliation.`
+          : 'Signal requires verification before prioritizing outbound outreach.',
+        volopayUseCase: useCase,
+        decisionMaker: dmName,
+        title: dmName === 'Not verified' ? `Suggested: ${dmTitle}` : dmTitle,
+        suggestedPersona: dmTitle,
+        linkedinUrl:
+          dmLinkedin ||
+          `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(
+            (dmName !== 'Not verified' ? dmName + ' ' : '') + name
+          )}`,
+        linkedinVerified: Boolean(hasDirectLinkedin && hasAuditableEvidence && dmStatus === 'Verified'),
+        roleEvidenceNote: dmEvidence,
+        roleEvidenceUrl: isValidHttpUrl(dmEvidenceUrl) ? dmEvidenceUrl : '',
+        verificationStatus: dmStatus,
+        verificationNote:
+          dmStatus !== 'Verified'
+            ? 'Added via Prospect Radar form — requires direct LinkedIn /in/ profile and auditable role evidence URL.'
+            : `Verified during prospect entry. Evidence: ${dmEvidence}`,
+        outreachStatus: 'Not contacted',
+        outreach: {
+          liConnect: `Hi ${greetingName} — following ${name}’s growth in ${industry} (${signalSummary}). Would love to connect and follow your journey.`,
+          liDm: `Hi ${greetingName}, congrats on ${name}’s momentum. As consumer brands scale operations and vendor networks, finance teams often evaluate cleaner controls around corporate cards and vendor invoice approvals. Curious how your team manages those workflows today?`,
+          email: `Subject: Spend visibility & vendor workflows as ${name} scales\n\nHi ${greetingName},\n\nI’ve been following ${name}’s recent growth (${signalSummary}).\n\nAs Indian consumer brands expand across channels and suppliers, Volopay works alongside existing bank and accounting setups to streamline corporate card limits, expense tracking, and vendor approvals.\n\nWould it be worth a quick 15-minute conversation to see if this fits your current priorities?\n\nBest,\nGrowth Team, Volopay`,
+          followUp: `Hi ${greetingName} — following up briefly on my note below. Happy to share how other fast-growing D2C teams manage card spend and vendor approvals alongside their existing accounting software whenever helpful.`
+        }
+      };
+
+      prospects.unshift(newProspect);
+      saveProspects();
+      populateIndustryDropdown();
+      document.getElementById('add-prospect-form').reset();
+      switchTab('radar');
+      renderDashboard();
+      openDrawer(newProspect.id);
+      showToast(`Added ${name} to D2C Growth Radar!`);
+    }
+
+    // =========================================================================
+    // 8. CLIPBOARD & CSV EXPORT UTILITIES (iFrame-safe)
+    // =========================================================================
+    async function copyToClipboardSafe(text, buttonEl) {
+      let success = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          success = true;
+        } catch (_) {}
+      }
+      if (!success) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          success = document.execCommand('copy');
+        } catch (err) {
+          console.error('Copy failed:', err);
+        }
+        document.body.removeChild(textarea);
+      }
+
+      if (success) {
+        showToast('Copied to clipboard');
+        if (buttonEl && buttonEl.dataset.copying !== 'true') {
+          buttonEl.dataset.copying = 'true';
+          const originalHTML = buttonEl.innerHTML;
+          buttonEl.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i><span class="text-emerald-700 font-semibold">Copied!</span>`;
+          lucide.createIcons();
+          setTimeout(() => {
+            buttonEl.innerHTML = originalHTML;
+            buttonEl.dataset.copying = 'false';
+            lucide.createIcons();
+          }, 1800);
+        }
+      } else {
+        showToast('Unable to copy automatically — please copy manually');
+      }
+    }
+
+    function copyOutreachField(fieldKey, btn) {
+      const p = prospects.find((item) => item.id === selectedProspectId);
+      if (!p || !p.outreach[fieldKey]) return;
+      copyToClipboardSafe(p.outreach[fieldKey], btn);
+    }
+
+    function copyObjectionResponse(btn) {
+      const text = document.getElementById('objection-response-text').textContent;
+      copyToClipboardSafe(text, btn);
+    }
+
+    function copyTextById(elId, btn) {
+      const text = document.getElementById(elId).textContent;
+      copyToClipboardSafe(text, btn);
+    }
+
+    function exportToCSV() {
+      const headers = [
+        'Company',
+        'Website',
+        'Industry',
+        'Growth signal',
+        'Source',
+        'Decision-maker',
+        'Title',
+        'LinkedIn URL',
+        'Verification status',
+        'Why now',
+        'Volopay use case',
+        'Priority',
+        'Score',
+        'Outreach draft',
+        'Outreach status'
+      ];
+
+      const escapeCSV = (val) => {
+        const str = String(val ?? '').replace(/\r?\n|\r/g, ' ');
+        return `"${str.replace(/"/g, '""')}"`;
+      };
+
+      const rows = getFilteredAndSortedProspects().map((p) => {
+        const scoring = p.scoring || calculateProspectScore(p);
+        return [
+          p.name,
+          p.website,
+          p.industry,
+          p.signalSummary,
+          p.sourceUrl,
+          p.decisionMaker,
+          p.title,
+          p.linkedinUrl,
+          p.verificationStatus,
+          p.whyNow,
+          p.volopayUseCase,
+          scoring.priority,
+          scoring.score,
+          p.outreach.email,
+          p.outreachStatus
+        ]
+          .map(escapeCSV)
+          .join(',');
+      });
+
+      const csvContent = [headers.map(escapeCSV).join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `volopay-d2c-growth-radar-${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`Exported ${rows.length} prospects to CSV`);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className =
+        'pointer-events-auto flex items-center gap-2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg border border-slate-700 transition-all duration-200';
+      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 200);
+      }, 2400);
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProspects();
+      populateIndustryDropdown();
+      renderDashboard();
+
+      // Wire live filter listeners
+      document.getElementById('filter-search').addEventListener('input', renderDashboard);
+      document.getElementById('filter-industry').addEventListener('change', renderDashboard);
+      document.getElementById('filter-priority').addEventListener('change', renderDashboard);
+      document.getElementById('filter-signal').addEventListener('change', renderDashboard);
+      document.getElementById('filter-verification').addEventListener('change', renderDashboard);
+      document.getElementById('filter-sort').addEventListener('change', renderDashboard);
+
+      // Escape key closes drawer
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && selectedProspectId) {
+          closeDrawer();
+        }
+      });
+
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
