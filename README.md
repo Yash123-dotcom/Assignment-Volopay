@@ -1,31 +1,14 @@
-# D2C Growth Radar — Volopay Growth Prospecting
+# Volopay Growth Internship Assignment
 
-A static, browser-based prospecting dashboard for researching, scoring, and drafting signal-led outreach for Indian D2C brands.
+This folder contains the deliverables for the Volopay Growth Internship assignment, organized into three sections:
 
-## Files
-- `index.html` — Main deployable static dashboard (copied from `d2c_growth_radar_volopay_growth_prospecting_dashboard.html`).
-- `d2c_growth_radar_volopay_growth_prospecting_dashboard.html` — Source HTML file.
+## Folder Structure
 
-## Running Locally
-Open `index.html` directly in any modern browser, or serve the folder locally:
-```powershell
-npx serve .
-```
-
-## External CDN Dependencies
-`index.html` loads the following third-party assets over HTTPS:
-- **Tailwind CSS**: `https://cdn.tailwindcss.com`
-- **Lucide Icons**: `https://unpkg.com/lucide@latest`
-- **Google Fonts (Inter)**: `https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap`
-
-An active internet connection is required for styling and icons to render.
-
-## Data Persistence & Browser Storage
-- Prospect edits, pipeline statuses, and newly added prospects are stored in **browser-specific `localStorage`**.
-- Data does not sync across different browsers, devices, or incognito sessions.
-- Use **Export CSV** to save a portable backup, or **Reset Data** to restore the default 14 researched prospects.
-
-## Scoring & Verification Rules
-- **Signals**: Recent Funding (`+25`), Multiple New Stores (`+20`), Quick-Commerce Expansion (`+15`), International Expansion (`+15`), New Product Categories (`+10`), Significant Hiring (`+10`). Historical (2024) and unverified signals receive `0` points.
-- **Finance Decision-Maker (`+10`)**: Awarded only when all of the following are true: `verificationStatus === 'Verified'`, non-empty decision-maker name, direct LinkedIn `/in/` profile URL, `linkedinVerified === true`, an approved finance title (`CFO`, `Chief Financial Officer`, `Finance Head`, `Head of Finance`, `VP Finance`, `Finance Controller`, `Director of Finance`), and auditable current-role evidence (`roleEvidenceNote` + valid `roleEvidenceUrl`). Verified non-finance contacts (such as Founders/CEOs) and contacts with incomplete evidence receive `0` finance-buyer points.
-- **Priority Tiers**: High (`45–100`), Medium (`25–44`), Research (`0–24`). Maximum score is capped at `100`.
+- **`01_Growth_Plan/`**
+  - `Volopay_Indian_D2C_Three_Page_Growth_Plan.pdf` — Three-page growth plan focused on Indian D2C consumer brands.
+- **`02_D2C_Growth_Radar/`**
+  - `index.html` — Interactive D2C Growth Radar prospecting dashboard.
+  - `README.md` — Dashboard overview, features, local setup instructions, and scoring/verification rules.
+  - `AI_Prompts.md` — The 9-step research workflow and reusable AI prompts used in the dashboard.
+- **`03_Assignment_Video/`**
+  - Reserved for the 5-minute assignment walkthrough video.
